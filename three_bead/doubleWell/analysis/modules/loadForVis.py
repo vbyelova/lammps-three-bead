@@ -107,7 +107,6 @@ def periodicCylinder(x1, y1, z1, x2, y2, z2, boxLength, moddedX, frame):
         if 0 < intersectsAt < 1:
             intersectFracs.append(intersectsAt)
     intersectFracs = sorted(set(intersectFracs))
- 
     cylinderParts = []
     for i in range(len(intersectFracs) - 1):
         part1 = r1 + intersectFracs[i] + dr
@@ -118,11 +117,11 @@ def periodicCylinder(x1, y1, z1, x2, y2, z2, boxLength, moddedX, frame):
 
         for part in part1, part2:
         #    if part[0] doesn't fit in the original boxlength
-            if part[0] > 0.5 * boxLength:
+            if part[0] >= 0.5 * boxLength:
         #        get height of particle as a fraction of box size
-        #        get the change in xy at this timestep
-        #        add dxy * fraction of part[1] / boxlength to part[0] in negative part[0]
-        #        add dxy - (dxy * fraction of part[1] / boxlength) to part[0] in positive part[0]       
+                yRatio = (part[1] + 0.5 * boxLength) / boxLength
+                part[0] += dx - (dx * yRatio)
+        #        add dx - (dx * fraction of part[1] / boxlength) to part[0] in positive part[0]       
 
 
         cylinderParts.append((part1, part2))
@@ -155,6 +154,7 @@ def loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, part
     mags = np.linalg.norm(allBonds[:, 3:6], axis=1)
     minForce, maxForce = mags.min(), mags.max()
     for frame in range(frames):
+        counter = 0
         frame_cgo = []
         bonds = bondInfo[frame]
         for b in range(len(bonds)):
@@ -173,12 +173,14 @@ def loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, part
             z2 = particles[atom2index].properties[frame, 3]            
             # if 10 < z < 25:
 
-            if ((x1-x2)**2 + (y1-y2)**2 +(z1-z2)**2) >= 0.5 * boxLength**2:
-                cylinderParts = periodicCylinder(x1, y1, z1, x2, y2, z2, boxLength)
+            if ((x1-x2)**2 + (y1-y2)**2 +(z1-z2)**2) >= (0.5 * boxLength)**2:
+                cylinderParts = periodicCylinder(x1, y1, z1, x2, y2, z2, boxLength, moddedX, frame)
+                counter += 1
                 for part1, part2 in cylinderParts:
                     frame_cgo.extend([cgo.CYLINDER, *part1, *part2, 0.5, *colour, *colour])
-            if ((x1-x2)**2 + (y1-y2)**2 +(z1-z2)**2) < 0.5 * boxLength**2:
+            if ((x1-x2)**2 + (y1-y2)**2 +(z1-z2)**2) < (0.5 * boxLength)**2:
                 frame_cgo.extend([cgo.CYLINDER, x1, y1, z1, x2, y2, z2, 0.5, *colour, *colour])
+                counter += 1
         # for pore in pores:
         #     x, y, z = pore["pos"]
         #     poreRadius = pore["size"]
@@ -186,6 +188,7 @@ def loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, part
         #     r, g, b = 0, 0.5, 0
         #     frame_cgo.extend([cgo.COLOR, r, g, b, cgo.SPHERE, x, y, z, poreRadius])
         cmd.load_cgo(frame_cgo, f"angle_unfold{barrier}_Run{runNum}_Vf{vf}_mol{numMol}", state = frame + 1)
+        # print(counter)
 
     cmd.zoom("all", buffer = 5)
     cmd.bg_color("white")
