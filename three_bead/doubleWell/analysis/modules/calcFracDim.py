@@ -77,14 +77,14 @@ def avBoxCounting(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength,
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
 
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/percDims.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percDims.pkl", "rb") as f:
                 percDims = pickle.load(f)
 
-            totalUniqueVoxels = boxCounting(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", boxLength, timesteps, percDims, True)
+            totalUniqueVoxels = boxCounting(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", boxLength, timesteps, percDims, True)
             allUniqueCounts.append([item[1] for item in totalUniqueVoxels])
             voxelSizes = [item[0] for item in totalUniqueVoxels]
 
@@ -109,7 +109,7 @@ def avBoxCounting(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength,
         plt.xlim(math.floor(min(logInverseVoxelSizes)), int(max(logInverseVoxelSizes)))
         plt.tight_layout()
         plt.axvline(breaks[1], linestyle = "--", color = "darkgrey")
-        plt.savefig(f"../runs/{conditions}/averagedFigs/avBoxCount.jpg")
+        plt.savefig(f"../mechanics_runs/{conditions}/averagedFigs/avBoxCount.jpg")
         plt.clf()
     return
 
@@ -126,7 +126,7 @@ def calcFractalDimension(unfoldBarrier, refoldBarrier, runNum, vf, numMol, total
         if prob < 1:
             conditions = f"unfold{unfoldBarrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
         timesteps = pickle.load(f)
     if atPerc == True:
         atPercString = "AtPercolation"
@@ -152,7 +152,7 @@ def calcFractalDimension(unfoldBarrier, refoldBarrier, runNum, vf, numMol, total
     plt.plot(xHat, yHat, "-", color = "purple")
     plt.xlim(math.floor(min(logInverseVoxelSizes)), int(max(logInverseVoxelSizes)))
     plt.tight_layout()
-    plt.savefig(f"../runs/{conditions}/{filename}/{prefix}analysis/figs/boxCounting{atPercString}")
+    plt.savefig(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs/boxCounting{atPercString}")
     plt.close()
     return 2, np.abs(model.slopes[1]), breaks[1]
 
@@ -184,14 +184,14 @@ def findAllFractalDims(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as t:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as t:
             timesteps = pickle.load(t)
         validRuns = 0
         if atPerc == True:
             atPercString = "AtPerc"
         elif atPerc == False:
             atPercString = "SimEnd"
-        with open(f"../runs/{conditions}/{prefix}data/corrLengths{atPercString}.txt", "w") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}data/corrLengths{atPercString}.txt", "w") as f:
             f.write(f"# correlation length\t# standard deviation\n")
 
             for runNum in range(numRuns):
@@ -199,13 +199,13 @@ def findAllFractalDims(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
                 percDims = getPercDims(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
                 if atPerc == True and 3 not in percDims:
                     print(f"{conditions} run {runNum} did not percolate, skipping" )
-                    with open(f"../runs/{conditions}/{prefix}analysisNotes.txt", "w") as s:
+                    with open(f"../mechanics_runs/{conditions}/{prefix}analysisNotes.txt", "w") as s:
                         s.write(f"{conditions} run {runNum} did not percolate, skipped during fractal dim "
                                 f"analysis.\n Maximum percolation dimension = {max(percDims)}\n")
                         s.close()
                     continue
                 validRuns += 1
-                totalUniqueVoxels = boxCounting(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl",
+                totalUniqueVoxels = boxCounting(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl",
                                                 boxLength, timesteps, percDims, atPerc)
                 dimsAndBreak = calcFractalDimension(barrier, refoldBarrier, runNum, vf, numMol, 
                                                     totalUniqueVoxels, boxLength, percDims, atPerc, bondsPerAtom, prob, suffix, simType, strainFraction)
@@ -244,10 +244,10 @@ def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, bo
         prefix = f"stepStrain{strainFraction}_"
     elif simType == "gelation":
         prefix = ""    
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl", "rb") as f:
         atPercFinalFractalDims, atPercFinalFractalDimsError, atPercAvCorrLength, atPercAvCorrLengthErr =  pickle.load(f)
 
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/simEndFractalDims.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/simEndFractalDims.pkl", "rb") as f:
         simEndFinalFractalDims, simEndFinalFractalDimsError, simEndAvCorrLength, simEndAvCorrLengthErr =  pickle.load(f)  
     print("extracted fractal dims..")
     barWidth = 0.35
@@ -266,7 +266,7 @@ def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, bo
     ax1.set_ylabel(f"Fractal dimension $D_f$", fontsize = 15)
     ax1.tick_params(axis = "y")
     #ax.set_title("Fractal dimension through box counting method")
-    #plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/fractalDim_vf{vf}.jpg")
+    #plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/fractalDim_vf{vf}.jpg")
     ax1.set_xticks([1, 2, 3, 4, 5])
     ax1.set_xticklabels([1, 2, 3, 4, 5])
     ax2 = ax1.twinx()
@@ -285,7 +285,7 @@ def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, bo
     #ax1.axhline(boxLength, linestyle = "--", color = "black")
     plt.tight_layout()
     #ax.set_title("Cluster sizes at different simulation points")
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/corrLength_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/corrLength_vf{vf}.jpg")
     print("saved fractal dim figure..")
     plt.close()
 
@@ -306,10 +306,10 @@ def plotTwoVfFractalDim(unfoldBarriers, refoldBarrier, numRuns, vfs, numMols, bo
     fig2, ax2 = plt.subplots()
     for i, (vf, numMol, boxLength) in enumerate(zip(vfs, numMols, boxLengths)):
         converted_bl = boxLength / (2 ** (1/6))
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl", "rb") as f:
             atPercFinalFractalDims, atPercFinalFractalDimsError, atPercAvCorrLength, atPercAvCorrLengthErr =  pickle.load(f)
 
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/simEndFractalDims.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/simEndFractalDims.pkl", "rb") as f:
             simEndFinalFractalDims, simEndFinalFractalDimsError, simEndAvCorrLength, simEndAvCorrLengthErr =  pickle.load(f)  
         print("extracted fractal dims..")
         barWidth = 0.35
@@ -348,9 +348,9 @@ def plotTwoVfFractalDim(unfoldBarriers, refoldBarrier, numRuns, vfs, numMols, bo
     ax2.set_xticklabels([1, 2, 3, 4, 5])
     fig2.tight_layout()
 
-    fig1.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/two_fractalDim_vf{vfs[0], vfs[1]}.jpg")
+    fig1.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/two_fractalDim_vf{vfs[0], vfs[1]}.jpg")
 
-    fig2.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/two_CorrLen_{vfs[0], vfs[1]}.jpg")
+    fig2.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/two_CorrLen_{vfs[0], vfs[1]}.jpg")
     print("saved fractal dim figure..")
     plt.close()
 

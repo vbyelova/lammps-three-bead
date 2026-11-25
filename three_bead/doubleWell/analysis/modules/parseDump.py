@@ -84,14 +84,14 @@ def parseBondInfo(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPe
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
 
-    with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
         timesteps = pickle.load(f)
-    with open(f"../runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
         nBonds = pickle.load(f)
 
     bondInfo = {}
     dumpSteps = []
-    with open(f"../runs/{conditions}/{filename}/{prefix}output/bondinfo.dat") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/bondinfo.dat") as f:
         frame = -1
         for line in f:
             if line.startswith("ITEM: TIMESTEP"):
@@ -109,7 +109,7 @@ def parseBondInfo(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPe
     pat = re.compile(rf"^\s*\d+(?:\s+{num}){{9}}\s*$")
 
     matched, missed = 0, []
-    with open(f"../runs/{conditions}/{filename}/{prefix}output/bondinfo.dat") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/bondinfo.dat") as f:
         for line in f:
             if line.startswith("ITEM") or len(line.split()) != 10:
                 continue
@@ -157,7 +157,7 @@ def parseStressAndStrain(barrier, refoldBarrier, runNum, vf, numMol, boxLength, 
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/{filename}/{prefix}output/stress.dat", "r") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/stress.dat", "r") as f:
         for line in f:
             if line.startswith("#"):
                 continue
@@ -192,11 +192,11 @@ def calcAvStressAndStrain(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, bo
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/stressAndStrain.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/stressAndStrain.pkl", "rb") as f:
                 stresses, strains = pickle.load(f)
             allStresses[barrier].append(stresses)
             allStrains[barrier].append(strains)
@@ -274,16 +274,16 @@ def frameByFramePerc(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bond
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as bondsfile:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as bondsfile:
         nBonds = pickle.load(bondsfile)
-    with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
         timesteps = pickle.load(f)
-    with open(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as parfile:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as parfile:
         particles = pickle.load(parfile)
     print(len(particles), " is len particles")
     print(numMol * 3, " is numPar")
-    with open(f"../runs/{conditions}/{filename}/{prefix}output/bondinfo.dat", "r") as f:
-        with open(f"../runs/{conditions}/{filename}/{prefix}analysis/percinfo.txt", "w") as w:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/bondinfo.dat", "r") as f:
+        with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percinfo.txt", "w") as w:
             w.write(f"{timesteps[frame]}\n")
             w.write(f"{nBonds[frame]}\n")
             for line in f:
@@ -359,11 +359,11 @@ def coordination(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPer
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
         timesteps = pickle.load(f)
-    with open(f"../runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
         nBonds = pickle.load(f)
-    with open(f"../runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
         bondInfo = pickle.load(f)
     frame = 0
     bondCounter = 0
@@ -407,21 +407,21 @@ def plotCentralCoordination(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, 
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
                 avPercolation, avPercolationErr = pickle.load(f)
 
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
             print(filename)
-            with open(f"../runs/{conditions}/{filename}/analysis/percDims.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/analysis/percDims.pkl", "rb") as f:
                 percDims = pickle.load(f)
-            # with open(f"../runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
+            # with open(f"../mechanics_runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
             #     nBonds = pickle.load(f)
-            # with open(f"../runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
+            # with open(f"../mechanics_runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
             #     bondInfo = pickle.load(f)            
-            # with open(f"../runs/{conditions}/{filename}/analysis/coordination.pkl", "rb") as f:
+            # with open(f"../mechanics_runs/{conditions}/{filename}/analysis/coordination.pkl", "rb") as f:
             #     coords = pickle.load(f)
             coords = coordination(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPerAtom, prob, suffix, simType, strainFraction)
             centralAtomCoordination = coords[2]
@@ -439,10 +439,10 @@ def plotCentralCoordination(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, 
     ax.set_ylabel("central particle coordination", fontsize = 12)
     ax.legend()
     #plt.show()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/centralCoord.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/centralCoord.jpg")
     ax.semilogx()
     ax.semilogy()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/centralCoord_semilog.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/centralCoord_semilog.jpg")
 
     return
             # find percolation point
@@ -471,18 +471,18 @@ def plotAvCoordination(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
             avPercolation, avPercolationErr = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
             print(filename)
-            with open(f"../runs/{conditions}/{filename}/analysis/percDims.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/analysis/percDims.pkl", "rb") as f:
                 percDims = pickle.load(f)
-            # with open(f"../runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
+            # with open(f"../mechanics_runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
             #     nBonds = pickle.load(f)
-            # with open(f"../runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
+            # with open(f"../mechanics_runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
             #     bondInfo = pickle.load(f)            
             molCoordination = (coordination(barrier, refoldBarrier, runNum, vf, numMol, boxLength,
                                             bondsPerAtom, prob, suffix, simType, strainFraction))[0]
@@ -500,9 +500,9 @@ def plotAvCoordination(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
     ax.set_xlabel("simulation frame")
     ax.set_ylabel("molecule coordination")
     ax.legend()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/avCoordination_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/avCoordination_vf{vf}.jpg")
     ax.semilogx()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/avCoordination_vf{vf}_semilog.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/avCoordination_vf{vf}_semilog.jpg")
 
     print("plotted average molecule coordination..")
     return avCoordination, avCoordinationErr
@@ -530,13 +530,13 @@ def plotTotalInterMol(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLen
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avPercolation.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avPercolation.pkl", "rb") as f:
             avPercolation, avPercolationErr = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
                 nBonds = pickle.load(f)
             
             allBonds[barrier].append(nBonds)

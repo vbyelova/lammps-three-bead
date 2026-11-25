@@ -59,7 +59,7 @@ def calcStressTensor(barrier, refoldBarrier, runNum, vf, numMol, nBonds, bondInf
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/timesteps.pkl", "rb") as f:
         stressTensor = np.zeros((3, 3))
     avStressTensors = []
     bondCounter = 0
@@ -98,18 +98,18 @@ def calcAvPressure(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         frames = [n for n in range(0, int(len(timesteps)))]
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
             
-            with open(f"../runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/analysis/nBonds.pkl", "rb") as f:
                 nBonds = pickle.load(f)
             if len(nBonds) < 100: 
                 print(f"skipping run{runNum} barrier{barrier}")
                 continue
-            with open(f"../runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/analysis/bondInfo.pkl", "rb") as f:
                 bondInfo = pickle.load(f)
             avStressTensors = calcStressTensor(barrier, refoldBarrier, runNum, vf, numMol,
                                                nBonds, bondInfo, boxLength, bondsPerAtom, prob, suffix, simType, strainFraction)
@@ -132,10 +132,10 @@ def plotAvPressure(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
     percAt = []
     noperc = []
     perc = []
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avPressure.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avPressure.pkl", "rb") as f:
         avPressure, avPressureErr = pickle.load(f)
 
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avPercolation.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avPercolation.pkl", "rb") as f:
         avPercolation, avPercolationErr = pickle.load(f)
 
     fig, ax = plt.subplots()
@@ -147,7 +147,7 @@ def plotAvPressure(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f) 
         key = (barrier, suffix)
         if suffix != "":
@@ -166,7 +166,7 @@ def plotAvPressure(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         ax.errorbar(timesteps, avPressure[noperc[i]], yerr = avPressureErr[noperc[i]], color = colours[i],
                     label = f"barrier = {barrier}kT", linestyle = "dashdot")
@@ -176,11 +176,11 @@ def plotAvPressure(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
     ax.set_xlabel("timesteps")
     ax.set_ylabel("pressure")
     ax.legend()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/pressure_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/pressure_vf{vf}.jpg")
 
     ax.set_xlabel("timesteps")
     ax.semilogx()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/pressure_vf{vf}_semilog.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/pressure_vf{vf}_semilog.jpg")
     plt.close()
     print("plotted average pressure..")
     return 

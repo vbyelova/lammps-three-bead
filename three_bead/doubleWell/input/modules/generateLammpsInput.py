@@ -17,7 +17,7 @@ def generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerA
 
     print("writing input file..")
     # write system parameters to file
-    with open(f"../runs/{conditions}/{filename}/output/systemData.txt", "w") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/output/systemData.txt", "w") as f:
         f.write(f"[systemData]\n")
         f.write(f"boxLength = {boxLength}\n")
         f.write(f"Npar = {numPar}\n")
@@ -27,7 +27,7 @@ def generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerA
         f.write(f"prob = {prob}\n")
 
     # actually write the lammps input file now
-    with open(f"../runs/{conditions}/{filename}/input/in.lammps", "w") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/input/in.lammps", "w") as f:
         # set some simulation variables
         f.write(f"# simulation variables\n\n")
         f.write(f"variable Nsteps         equal {Nsteps}\n")
@@ -152,7 +152,7 @@ def generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerA
 
         f.write(f"write_restart restart.gel")
 
-    print(f"file written to ../runs/{conditions}/{filename}")
+    print(f"file written to ../mechanics_runs/{conditions}/{filename}")
 
 def prestructure(conditions, filename, boxLength, prob, bondsPerAtom):
     """writes lammps input file for simulations with variable equilibration conditions.
@@ -175,7 +175,7 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
 
     print("writing input file..")
     prefix = f"stepStrain{strainFraction}_"
-    with open(f"../runs/{conditions}/{filename}/{prefix}output/systemData.txt", "w") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", "w") as f:
         f.write(f"[systemData]\n")
         f.write(f"boxLength = {boxLength}\n")
         f.write(f"Npar = {numPar}\n")
@@ -185,16 +185,16 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"prob = {prob}\n")
 
     # actually write the lammps input file now
-    with open(f"../runs/{conditions}/{filename}/input/stepStrain{strainFraction}_in.lammps", "w") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/input/stepStrain{strainFraction}_in.lammps", "w") as f:
         # set some simulation variables
         f.write(f"# simulation variables\n\n")
-        f.write(f"variable Nsteps         equal {Nsteps * 3.04 + 10000}\n")
+        f.write(f"variable Nsteps         equal {Nsteps * 3.04 + 5000}\n")
         f.write(f"variable Nwrite         equal {Nwrite}\n")
         f.write(f"variable seed           equal {seed}\n")
         f.write(f"variable boxLength      equal lx\n")
         f.write(f"variable r_cutoff       equal {r_cutoff}\n")
         f.write(f"variable prob           equal {prob}\n\n")
-
+        f.write(f"variable s              equal logfreq3(1,50,{Nsteps * 3.04 + 5000})\n")
         # now some configuration stuff
         f.write(f"# configure simulation\n\n")
         f.write(f"boundary p p p\n")
@@ -231,8 +231,12 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"compute individualstress all stress/atom NULL\n")
         f.write(f"compute stress all reduce sum c_individualstress[1] c_individualstress[2] c_individualstress[3]\n\n")
 
-        f.write(f"fix stressoutput all ave/time {Nwrite} 1 {Nwrite} c_stress[*] v_xy file ../stepStrain{strainFraction}_output/stress.dat mode scalar\n\n")
+        f.write(f"variable s1 equal c_stress[1]\n")
+        f.write(f"variable s2 equal c_stress[2]\n")
+        f.write(f"variable s3 equal c_stress[3]\n")
 
+        f.write(f'fix stressoutput all print v_s "$(step) ${{s1}} ${{s2}} ${{s3}} ${{xy}}" '
+                f'file ../stepStrain{strainFraction}_output/stress.dat screen no title "# step sxx syy szz xy"\n\n')
 
         # output intramolecular angles and bond info
 
@@ -244,8 +248,8 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"variable totalinter equal c_totalbonds[2]\n")
         f.write(f"variable allbonds equal v_totalintra+v_totalinter\n\n")
 
-        f.write(f"fix nbonds all ave/time {Nwrite} 1 {Nwrite} v_allbonds file ../stepStrain{strainFraction}_output/nbonds.dat mode scalar\n\n")
-        
+        f.write(f'fix nbonds all print v_s "$(step) ${{allbonds}}" '
+                f'file ../stepStrain{strainFraction}_output/nbonds.dat screen no title "# step nbonds"\n\n')
 
         f.write(f"compute bondedatomid1 all property/local batom1\n")
         f.write(f"compute bondedatomid2 all property/local batom2\n")
@@ -260,10 +264,12 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"dump bondinfo all local {Nwrite} ../stepStrain{strainFraction}_output/bondinfo.dat"
                 f" index c_bondedatomid1 c_bondedatomid2"
                 f" c_bondforce[*] c_bonddir[*] c_bondlen\n")
+        f.write(f"dump_modify bondinfo every v_s\n")
 
         f.write(f"dump angles all local {Nwrite} ../stepStrain{strainFraction}_output/moleculeangles.dat"
                 f" index c_angles c_angle_pe\n\n")
-
+        f.write(f"dump_modify angles every v_s\n")
+        f.write(f"dump_modify 1 every v_s\n")
         f.write(f"dump_modify 1 sort id\n")
         f.write(f"neighbor 0.5 bin\n")
         f.write(f"neigh_modify every 1 delay 2 check yes\n\n")
@@ -271,7 +277,7 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"run 0\n\n")
         
 
-        f.write(f"run 10000\n\n")
+        f.write(f"run 10\n\n")
 
         # shear to certain tilt factor
         f.write(f"fix shear all deform 1 xy final {boxLength * strainFraction} remap v\n")

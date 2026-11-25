@@ -21,7 +21,7 @@ def calcAvShearModulus(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
     elif simType == "gelation":
         prefix = ""
 
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avStressAndStrain.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avStressAndStrain.pkl", "rb") as f:
         avStresses, avStressesErr, avStrains, avStrainsErr = pickle.load(f)
     for barrier, suffix in zip(unfoldBarriers, suffixes):
         key = (barrier, suffix)
@@ -31,7 +31,7 @@ def calcAvShearModulus(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
 
 
@@ -61,7 +61,7 @@ def plotShearModuli(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
                 prefix = f"stepStrain{strainFraction}_"
             elif simType == "gelation":
                 prefix = ""
-            with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "rb") as f:
+            with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "rb") as f:
                 avShearModuli, avShearModuliErr = pickle.load(f)
             for barrier, suffix in zip(unfoldBarriers, suffixes):
                 key = (barrier, suffix)
@@ -80,4 +80,4 @@ def plotShearModuli(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
     ax.set_xlabel("strain rate")
     ax.legend()
     plt.tight_layout()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/shearModuli.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/shearModuli.jpg")

@@ -19,7 +19,7 @@ def process_single_run(args):
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     
     filename = f"Run{runNum}_{conditions}"
-    output_path = f"../runs/{conditions}/{filename}/{prefix}analysis/percDimsPerFrame.txt"
+    output_path = f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percDimsPerFrame.txt"
     
     if not os.path.exists(output_path):
         if suffix == "NOPERCOLATION":
@@ -27,6 +27,6 @@ def process_single_run(args):
         
         frameByFramePerc(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPerAtom, prob, suffix, simType, strainFraction)
         
-        systemDataFile = f"../runs/{conditions}/{filename}/{prefix}output/systemData.txt"
-        percInfoFile   = f"../runs/{conditions}/{filename}/{prefix}analysis/percinfo.txt"
+        systemDataFile = f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt"
+        percInfoFile   = f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percinfo.txt"
         subprocess.run(["./addingData/addingData", systemDataFile, percInfoFile, output_path])

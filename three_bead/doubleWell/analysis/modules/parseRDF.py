@@ -47,7 +47,7 @@ def posRDF(barrier, refoldBarrier, runNum, vf, numMol, boxLength, particles, bon
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
     print(f"currently on run {runNum} for barrier {barrier}")
-    with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
         timesteps = pickle.load(f)
     parRadius = 2 ** (1/6)
     boxVol = boxLength ** 3
@@ -101,11 +101,11 @@ def calcPosRDF(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bo
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as f:
                 particles = pickle.load(f)
 
             rdfSet, shellBounds = posRDF(barrier, refoldBarrier, runNum, vf, numMol, boxLength,
@@ -123,7 +123,7 @@ def plotAvRDF(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bon
         prefix = f"stepStrain{strainFraction}_"
     elif simType == "gelation":
         prefix = ""
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avRDF.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/{prefix}data/avRDF.pkl", "rb") as f:
         avRDFs, avRDFsErr, shellBounds = pickle.load(f)
         
     fig, ax = plt.subplots()
@@ -135,7 +135,7 @@ def plotAvRDF(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bon
     ax.set_ylabel("g(r)")
     ax.legend()
     ax.set_title(f"RDF for vf = {vf}")
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/rdf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/rdf{vf}.jpg")
     plt.show()
     print(f"plotted rdf for vf = {vf}..")
     return avRDFs, avRDFsErr, shellBounds

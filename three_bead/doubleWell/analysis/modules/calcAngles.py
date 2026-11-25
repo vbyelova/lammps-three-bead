@@ -26,13 +26,13 @@ def calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, s
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    systemData = parseSystemData(f"../runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
+    systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
     boxLength, Npar, Nsteps, Nwrite, equilTime = systemData[0], systemData[1], systemData[2], systemData[3], systemData[4]
     
     angles = defaultdict(list)
     frame = 0
     counter = 0
-    with open(f"../runs/{conditions}/{filename}/{prefix}output/moleculeangles.dat", "r") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/moleculeangles.dat", "r") as f:
         print("opened file")
         for line in f.readlines():
             if re.search(r"\d+\s[\d.]+\s-?[\d.]+", line):
@@ -55,7 +55,7 @@ def unfoldedMolecules(barrier, refoldBarrier, runNum, vf, numMol, angles, bondsP
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
 
-    with open(f"../runs/{conditions}/angleInfo.in", "r") as f:
+    with open(f"../mechanics_runs/{conditions}/angleInfo.in", "r") as f:
         lines = f.readlines()
         info = lines[2].rsplit()
         maximum = float(info[2]) * 180 / np.pi
@@ -86,11 +86,11 @@ def unfoldedOverTime(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLeng
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
                 nBonds = pickle.load(f)
             angles = calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
             unfoldedMols = unfoldedMolecules(barrier, refoldBarrier, runNum, vf, numMol, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
@@ -112,7 +112,7 @@ def plotUnfoldedOverTimeStepStrain(unfoldBarrier, refoldBarrier, numRuns, vf, nu
     colours = (["black", "dimgrey", "grey", "darkgrey", "silver"])
 
     fig, ax = plt.subplots()
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
         avUnfold, avUnfoldErr = pickle.load(f)
     for i, (barrier, suffix) in enumerate(zip(unfoldBarrier, suffixes)):
         if bondsPerAtom == 2:
@@ -121,7 +121,7 @@ def plotUnfoldedOverTimeStepStrain(unfoldBarrier, refoldBarrier, numRuns, vf, nu
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f) 
         key = (barrier, suffix)
         print(len(avUnfold[key]))
@@ -130,7 +130,7 @@ def plotUnfoldedOverTimeStepStrain(unfoldBarrier, refoldBarrier, numRuns, vf, nu
     ax.set_xlabel("simulation frame")
     ax.set_ylabel(f"number of unfolded molecules (%)")
     ax.legend()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}unfoldedMol_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}unfoldedMol_vf{vf}.jpg")
 
     plt.close()
 
@@ -151,9 +151,9 @@ def plotUnfoldedOverTime(unfoldBarrier, refoldBarrier, numRuns, vf, numMol, boxL
     colours = (["black", "dimgrey", "grey", "darkgrey", "silver"])
 
     fig, ax = plt.subplots()
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
         avPercolation, avPercolationErr = pickle.load(f)
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
         avUnfold, avUnfoldErr = pickle.load(f)
 
         
@@ -164,7 +164,7 @@ def plotUnfoldedOverTime(unfoldBarrier, refoldBarrier, numRuns, vf, numMol, boxL
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f) 
         key = (barrier, suffix)
         if suffix != "":
@@ -189,13 +189,13 @@ def plotUnfoldedOverTime(unfoldBarrier, refoldBarrier, numRuns, vf, numMol, boxL
     ax.set_xlabel("simulation frame")
     ax.set_ylabel(f"number of unfolded molecules (%)")
     ax.legend()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldedMol_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldedMol_vf{vf}.jpg")
     ax.semilogx()
     ax.set_xlabel("timesteps", fontsize = 12)
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldedMol_vf{vf}_semilog.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldedMol_vf{vf}_semilog.jpg")
     ax.semilogy()
     ax.set_ylabel("number of unfolded molecules", fontsize = 12)
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldedMol_vf{vf}_log.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldedMol_vf{vf}_log.jpg")
 
     plt.close()
 
@@ -224,7 +224,7 @@ def bimodalAngle(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPer
     plt.xlabel("molecule angle \u03B8")
     plt.ylabel("number of molecules")
     plt.title("Bimodal distribution of folded and unfolded molecules")
-    plt.savefig(f"../runs/{conditions}/{filename}/{prefix}analysis/figs/bimodalAngleDist.png")
+    plt.savefig(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs/bimodalAngleDist.png")
     plt.close()
     print("plotted histogram of angle distribution in system..")
     return hist, bins, finalFrameAngles
@@ -247,9 +247,9 @@ def densityUnfoldedCorrelation(barrier, refoldBarrier, runNum , vf, numMol, boxL
         if prob < 1:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as f:
         particles = pickle.load(f)
-    with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
         timesteps = pickle.load(f)
     # first find local density
     # split box into voxels
@@ -323,7 +323,7 @@ def densityUnfoldedCorrelation(barrier, refoldBarrier, runNum , vf, numMol, boxL
     plt.xlabel("mean molecule angle")
     meanCorr = np.mean(corrFunc)
     print(meanCorr)
-    plt.savefig(f"../runs/{conditions}/{filename}/{prefix}analysis/figs/densityUnfoldingCorr.jpg")
+    plt.savefig(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs/densityUnfoldingCorr.jpg")
     plt.clf()
     #plt.show()
     return allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty
@@ -351,12 +351,12 @@ def calcAvDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf, numMol
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
 
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
                 allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty = pickle.load(f)
                 print(len(allCountsIncEmpty))
             barrierAllCounts[barrier].append(allCountsIncEmpty)
@@ -379,7 +379,7 @@ def calcAvDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf, numMol
 
 def plotAvDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFraction):
     """plots heat maps of local densities and local average degree of unfolding."""
-    with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/densityUnfoldedCorr.pkl", "rb") as f:
+    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/densityUnfoldedCorr.pkl", "rb") as f:
         avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr = pickle.load(f)
     if simType == "step strain":
         prefix = f"stepStrain{strainFraction}_"
@@ -395,11 +395,11 @@ def plotAvDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf, numMol
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}"
         key = axes[barrier - 1]
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
                 allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty = pickle.load(f)
             filtered = [(v, n) for v, n in zip(allCountsIncEmpty, allMeanAnglesIncEmpty)
                         if not (v == 0 and n == 0)]
@@ -410,7 +410,7 @@ def plotAvDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf, numMol
     fig.supylabel("number of particles in voxel")
     
     plt.tight_layout()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/avDensityUnfoldedCorr.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/avDensityUnfoldedCorr.jpg")
     plt.show()
     plt.close()
     return
@@ -446,7 +446,7 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/angleDist.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/angleDist.pkl", "rb") as f:
                 hist, bins, finalFrameAngles = pickle.load(f)
             allHistograms[barrier].append(hist)
         key = (barrier, suffix)
@@ -484,11 +484,11 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
         ax = axs[labels2[barrier - 1]]
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
                 allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty = pickle.load(f)
             filtered = [(v, n) for v, n in zip(allCountsIncEmpty, allMeanAnglesIncEmpty)
                         if not (v == 0 and n == 0)]
@@ -507,7 +507,7 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
     fig.text(0.5, 0.04, f"molecule angle (\u03B8)", ha='center', fontsize=15)
 
     #plt.tight_layout()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/bimodalAndDensityUnfoldedCorr.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/bimodalAndDensityUnfoldedCorr.jpg")
     return
 
 
@@ -547,13 +547,13 @@ def anglePopulation(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
 
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         finalframe = len(timesteps) - 1
 
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
                 nBonds = pickle.load(f)
             angles = calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
             unfoldedMol = unfoldedMolecules(barrier, refoldBarrier, runNum, vf, numMol, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
@@ -595,7 +595,7 @@ def anglePopulation(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
     ax.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15),
         fancybox=True, shadow=True, ncol=2)
     plt.tight_layout()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/barrierAnglePop_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/barrierAnglePop_vf{vf}.jpg")
     print("plotted folded vs unfolded population by simulation end..")
     return
 
@@ -618,11 +618,11 @@ def avUnfoldPerFrame(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLeng
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+        with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            nBonds = totalBonds(f"../runs/{conditions}/{filename}/{prefix}output/nbonds.dat")
+            nBonds = totalBonds(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/nbonds.dat")
             #print(f"len nBonds {len(nBonds)}, run{runNum} barrier{barrier}")
             if len(nBonds) < 100: 
                 print(f"skipping run{runNum} barrier{barrier}")
@@ -647,12 +647,12 @@ def avUnfoldPerFrame(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLeng
     ax.set_xlabel("simulation frame")
     ax.set_ylabel("number of new unfolding events")
     ax.legend()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldingEvents_vf{vf}.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldingEvents_vf{vf}.jpg")
 
     print("plotted new unfolding events..")
 
     ax.semilogx()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldingEvents_vf{vf}_semilog.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/unfoldingEvents_vf{vf}_semilog.jpg")
     plt.close()
 
     print("plotted unfolding events on semilog axis..")
@@ -679,13 +679,13 @@ def plotCrosslinkPercentAtPercAndSimEnd(unfoldBarriers, refoldBarrier, numRuns, 
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
             if prob < 1:
                 conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
             avPercolation, avPercolationErr = pickle.load(f)
-        with open(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
             avUnfold, avUnfoldErr = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
                 nBonds = pickle.load(f)
             allnBonds[barrier].append(nBonds)
         avnBondsArray = np.array(allnBonds[barrier])
@@ -714,6 +714,6 @@ def plotCrosslinkPercentAtPercAndSimEnd(unfoldBarriers, refoldBarrier, numRuns, 
     ax2.legend(lines + lines2, labels + labels2, loc = "right")
     ax2.set_ylabel("unfolded molecules (%)", color = "red")
     plt.tight_layout()
-    plt.savefig(f"../runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/crosslinkPercent.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/crosslinkPercent.jpg")
 
     return

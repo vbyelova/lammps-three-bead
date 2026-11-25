@@ -27,7 +27,7 @@ def calcPorosity(barrier, refoldBarrier, runNum, vf, numMol, boxLength):
 
     conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}"
     filename = f"Run{runNum}_{conditions}"
-    with open(f"../runs/{conditions}/{filename}/analysis/particleTraj.pkl", "rb") as f:
+    with open(f"../mechanics_runs/{conditions}/{filename}/analysis/particleTraj.pkl", "rb") as f:
         particles = pickle.load(f)
 
     # extract particle coordinates
@@ -133,7 +133,7 @@ def plotAvPorosity(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
             fig, ax = plt.subplots()
-            with open(f"../runs/{conditions}/{filename}/analysis/mainPores.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/analysis/mainPores.pkl", "rb") as f:
                 mainPores = pickle.load(f)
             allPores[barrier].append([v.poreSize for v in mainPores])
             allPoresArray = np.array(allPores[barrier])
@@ -146,7 +146,7 @@ def plotAvPorosity(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength
             ax.set_xlabel("pore radius")
             ax.set_ylabel("number of pores")
             ax.set_title("pore size distribution")
-            plt.savefig(f"../runs/{conditions}/averagedfigs/poreDistribution")
+            plt.savefig(f"../mechanics_runs/{conditions}/averagedfigs/poreDistribution")
             plt.close()
 
     return

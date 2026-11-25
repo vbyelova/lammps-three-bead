@@ -32,35 +32,35 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
     conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}{suffix}"
     for runNum in range(numRuns):
         filename = f"Run{runNum}_{conditions}"
-        systemData = parseSystemData(f"../runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
+        systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
 
         boxLength, Npar, Nsteps, Nwrite, equilTime = systemData[0], systemData[1], systemData[2], systemData[3], systemData[4]
 
         # # let's parse the dump file first and save it for later
         
         # make directories for data and figures
-        if not os.path.exists(f"../runs/{conditions}/{filename}/{prefix}analysis/figs"):
-            os.makedirs(f"../runs/{conditions}/{filename}/{prefix}analysis/figs")
-        if not os.path.exists(f"../runs/{conditions}/averagedFigs"):
-            os.makedirs(f"../runs/{conditions}/averagedFigs")
-        if not os.path.exists(f"../runs/{conditions}/{prefix}data"):
-            os.makedirs(f"../runs/{conditions}/{prefix}data")
-        if not os.path.exists(f"../runs/boxLength{boxLength}"):
-            os.makedirs(f"../runs/boxLength{boxLength}")
+        if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs"):
+            os.makedirs(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs")
+        if not os.path.exists(f"../mechanics_runs/{conditions}/averagedFigs"):
+            os.makedirs(f"../mechanics_runs/{conditions}/averagedFigs")
+        if not os.path.exists(f"../mechanics_runs/{conditions}/{prefix}data"):
+            os.makedirs(f"../mechanics_runs/{conditions}/{prefix}data")
+        if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}"):
+            os.makedirs(f"../mechanics_runs/boxLength{boxLength}")
 
 
         # check if particle trajectories have been parsed
-        if not os.path.exists(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl"):
-            data = readData(f"../runs/{conditions}/{filename}/{prefix}output/dump.lammpstrj", Nsteps, Nwrite, Npar, equilTime)
+        if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl"):
+            data = readData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/dump.lammpstrj", Nsteps, Nwrite, Npar, equilTime)
             particles, timesteps = data[0], data[1]
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "wb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "wb") as f:
                 pickle.dump(particles, f)
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/timesteps.pkl", "wb") as f:
+            with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "wb") as f:
                 pickle.dump(timesteps, f)
-        if os.path.exists(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl"):
-            with open(f"../runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as f:
+        if os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl"):
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", "rb") as f:
                 particles = pickle.load(f)
-            with open(f"../runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
                 timesteps = pickle.load(f)
                 print(timesteps)
 

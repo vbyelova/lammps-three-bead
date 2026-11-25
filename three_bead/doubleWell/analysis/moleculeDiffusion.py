@@ -60,11 +60,11 @@ for runNum in range(0, numRuns):
     conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}"
 
     filename = f"Run{runNum}_{conditions}"
-    systemData = parseSystemData(f"../runs/{conditions}/{filename}/output/systemData.txt")
+    systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/output/systemData.txt")
 
     boxLength, nPar, nSteps, nWrite, equilTime = systemData[0], systemData[1], systemData[2], systemData[3], systemData[4]
 
-    data = readData(f"../runs/{conditions}/{filename}/output/dump.lammpstrj", nSteps, nWrite, nPar, equilTime)
+    data = readData(f"../mechanics_runs/{conditions}/{filename}/output/dump.lammpstrj", nSteps, nWrite, nPar, equilTime)
     particles, timesteps = data[0], data[1]
 
     frames = len(timesteps)
