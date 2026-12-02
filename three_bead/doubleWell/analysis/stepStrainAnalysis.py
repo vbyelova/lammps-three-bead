@@ -20,10 +20,10 @@ from modules.calcRheology import *
 from modules.parallelPercolation import *
 
 # let's get the system data first
-unfoldBarriers = [1]#[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
-suffixes = [""]#["", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ"]
+unfoldBarriers = [1, 2, 3, 4, 5]#[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+suffixes = ["", "", "", "", ""]#["", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ"]
 refoldBarrier = 2
-numRuns = 1
+numRuns = 10
 
 vf = 0.07
 numMol = 3939
@@ -105,10 +105,10 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
                 with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/bondInfo.pkl", "wb") as f:
                     pickle.dump(bondInfo, f)
 
-            # if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl"):
-            #     meanCorr = densityUnfoldedCorrelation(*singleRunParams)
-            #     with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "wb") as f:
-            #         pickle.dump(meanCorr, f)
+            if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorrAtStart.pkl"):
+                meanCorr = densityUnfoldedCorrelation(*singleRunParams)
+                with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorrAtStart.pkl", "wb") as f:
+                    pickle.dump(meanCorr, f)
 
             if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/angleDist.pkl"):
                 hist, bins, finalFrameAngles = bimodalAngle(*singleRunParams)
@@ -119,10 +119,7 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
                 stresses, strains = parseStressAndStrain(*singleRunParams)
                 with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/stressAndStrain.pkl", "wb") as f:
                     pickle.dump((stresses, strains), f)
-            # percDims = getPercDims(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix)
-            # if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percDims.pkl"):
-            #     with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percDims.pkl", "wb") as f:
-            #         pickle.dump(percDims, f)
+
                 
         if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl"):
             avUnfoldOverTime, avUnfoldOverTimeErr = unfoldedOverTime(*manyRunParams)
@@ -138,8 +135,14 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
             avShearModuli, avShearModuliErr = calcAvShearModulus(*manyRunParams)
             with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "wb") as f:
                 pickle.dump((avShearModuli, avShearModuliErr), f)
-                
-            
+
+        if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/densityUnfoldedCorrAtStart.pkl"):        
+            avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr = calcAvDensityUnfoldedCorr(*manyRunParams)
+            with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/densityUnfoldedCorrAtStart.pkl", "wb") as f:
+                pickle.dump((avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr), f)
+        plotBimodalAndDensityUnfoldedCorr(*manyRunParams)    
+
+        #plotUnfoldedOverTimeStepStrain(*manyRunParams)
 # if not os.path.exists(f"../mechanics_runs/boxLengtsh{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl"):
 #     atPercFinalFractalDims, atPercFinalFractalDimsError, atPercCorrLength, atPercCorrLengthErr = (
 #                                                                             findAllFractalDims(unfoldBarriers, refoldBarrier,
@@ -192,27 +195,22 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
 #     avCoordination, avCoordinationErr = plotAvCoordination(*manyRunParams)
 #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avCoordination.pkl", "wb") as f:
 #         pickle.dump((avCoordination, avCoordinationErr), f)
-plotShearModuli(*manyStrainParams)
+#plotShearModuli(*manyStrainParams)
 # if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl"):
 #     shearModuli, shearModuliErr = calcAvShearModulus(*manyRunParams)
 #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "wb") as f:
 #         pickle.dump((shearModuli, shearModuliErr), f)
 
 #plotAvBimodalAngle(*manyRunParams)
-# avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr = calcAvDensityUnfoldedCorr(*manyRunParams)
-# with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/densityUnfoldedCorr.pkl", "wb") as f:
-#    pickle.dump((avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr), f)
+
 #plotAvDensityUnfoldedCorr(*manyRunParams)
 #plotAverageFractalDim(*manyRunParams)
 #plotTogetherShifted(unfoldBarriers, refoldBarrier, numRuns, numMol, vf, boxLength)
 #plotTogether(unfoldBarriers, refoldBarrier, numRuns, numMol ,vf, boxLength)
 #anglePopulation(*manyRunParams)
 #plotAvCoordination(*manyRunParams)
-#plotCrosslinkPercentAtPercAndSimEnd(*manyRunParams)
-#plotBimodalAndDensityUnfoldedCorr(*manyRunParams)
-#plotUnfoldedOverTimeStepStrain(*manyRunParams)
+#plotCrosslinkPercentAtStartAndSimEnd(*manyStrainParams)
 
-#plotShearModuli(*manyRunParams)
 #plotAvPercolation(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, suffixes)
 #plotTotalInterMol(unfoldBarriers, refoldBarrier, numRuns, numMol, vf, boxLength, bondsPerAtom)
 #plotAvPressure(*manyRunParams)

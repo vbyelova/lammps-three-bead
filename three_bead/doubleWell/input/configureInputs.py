@@ -14,7 +14,7 @@ from modules.generateLammpsInput import *
 # first input value is unfolding barrier height
 # second input value is minimum energy for unfolded state
 
-barrierToUnfold = [1]
+barrierToUnfold = [2, 4]
 barrierToRefold = 2
 
 numRuns = 10

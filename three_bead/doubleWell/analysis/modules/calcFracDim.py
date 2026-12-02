@@ -111,6 +111,7 @@ def avBoxCounting(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength,
         plt.axvline(breaks[1], linestyle = "--", color = "darkgrey")
         plt.savefig(f"../mechanics_runs/{conditions}/averagedFigs/avBoxCount.jpg")
         plt.clf()
+        plt.close()
     return
 
 def calcFractalDimension(unfoldBarrier, refoldBarrier, runNum, vf, numMol, totalUniqueVoxels, boxLength, percDims, atPerc, bondsPerAtom, prob, suffix, simType, strainFraction):
@@ -237,19 +238,20 @@ def findAllFractalDims(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
 
     return finalFractalDims, finalFractalDimsError, avCorrLength, avCorrLengthErr
 
-def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFraction):
+def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFractions):
     """plots a scatter graph of what the average fractal dimension is with each unfolding barrier
         at percolation and at the end of the simulation, also plots correlation length."""
-    if simType == "step strain":
-        prefix = f"stepStrain{strainFraction}_"
-    elif simType == "gelation":
-        prefix = ""    
-    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl", "rb") as f:
-        atPercFinalFractalDims, atPercFinalFractalDimsError, atPercAvCorrLength, atPercAvCorrLengthErr =  pickle.load(f)
+    for strainFraction in strainFractions:
+        if simType == "step strain":
+            prefix = f"stepStrain{strainFraction}_"
+        elif simType == "gelation":
+            prefix = ""    
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl", "rb") as f:
+            atPercFinalFractalDims, atPercFinalFractalDimsError, atPercAvCorrLength, atPercAvCorrLengthErr =  pickle.load(f)
 
-    with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/simEndFractalDims.pkl", "rb") as f:
-        simEndFinalFractalDims, simEndFinalFractalDimsError, simEndAvCorrLength, simEndAvCorrLengthErr =  pickle.load(f)  
-    print("extracted fractal dims..")
+        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/simEndFractalDims.pkl", "rb") as f:
+            simEndFinalFractalDims, simEndFinalFractalDimsError, simEndAvCorrLength, simEndAvCorrLengthErr =  pickle.load(f)  
+        print("extracted fractal dims..")
     barWidth = 0.35
     x = np.arange(len(unfoldBarriers) - 1)
     fig1, ax1 = plt.subplots()
@@ -258,15 +260,12 @@ def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, bo
             yerr = atPercFinalFractalDimsError, label = "$D_f$ at gelation", marker = "D", mfc = "none", color = "plum")
     ax1.errorbar(unfoldBarriers, simEndFinalFractalDims,
             yerr = simEndFinalFractalDimsError, label = "$D_f$ at end of simulation", marker = "D", color = "plum")
-    #ax.set_xticks(x)
     ax1.legend(loc='upper center', bbox_to_anchor=(0.5, -0.15),
           fancybox=True, shadow=True, ncol=2, fontsize = 12)
-    #ax.set_xticklabels(unfoldBarriers)
-    ax1.set_xlabel(f"$E_U$ (kT)", fontsize = 15)
+    ax1.set_xlabel(f"strain fraction", fontsize = 15)
     ax1.set_ylabel(f"Fractal dimension $D_f$", fontsize = 15)
     ax1.tick_params(axis = "y")
-    #ax.set_title("Fractal dimension through box counting method")
-    #plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/fractalDim_vf{vf}.jpg")
+
     ax1.set_xticks([1, 2, 3, 4, 5])
     ax1.set_xticklabels([1, 2, 3, 4, 5])
     ax2 = ax1.twinx()
@@ -290,7 +289,7 @@ def plotAverageFractalDim(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, bo
     plt.close()
 
     return (atPercFinalFractalDims, atPercFinalFractalDimsError, simEndFinalFractalDims, simEndFinalFractalDimsError,
-            atPercAvCorrLength, atPercAvCorrLengthErr, simEndAvCorrLength, simEndAvCorrLengthErr)
+            atPercAvCorrLength, atPercAvCorrLengthErr, simEndAvCorrLength, simEndAvCorrLengthErr)    
 
 def plotTwoVfFractalDim(unfoldBarriers, refoldBarrier, numRuns, vfs, numMols, boxLengths, bondsPerAtom, prob, simType, strainFraction):
     """plots the volume fractions of two different system sizes at percolation and post-relaxation.

@@ -443,7 +443,7 @@ def plotCentralCoordination(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, 
     ax.semilogx()
     ax.semilogy()
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/centralCoord_semilog.jpg")
-
+    plt.close()
     return
             # find percolation point
             # find coordination of central atoms at that point
@@ -503,7 +503,7 @@ def plotAvCoordination(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/avCoordination_vf{vf}.jpg")
     ax.semilogx()
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/avCoordination_vf{vf}_semilog.jpg")
-
+    plt.close()
     print("plotted average molecule coordination..")
     return avCoordination, avCoordinationErr
 

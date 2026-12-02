@@ -77,7 +77,10 @@ def plotShearModuli(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
             ax.errorbar(strainFraction, avShearModuli[barrier], yerr = avShearModuliErr[barrier],
                         label = f"$E_U$ = {barrier}kT", marker = "D", color = colours[i])
     ax.set_ylabel("shear modulus")
-    ax.set_xlabel("strain rate")
-    ax.legend()
+    ax.set_xlabel("step strain fraction")
+    # ax.legend()
     plt.tight_layout()
+    
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/shearModuli.jpg")
+    plt.close()
+    return

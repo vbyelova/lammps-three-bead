@@ -130,6 +130,7 @@ def plotUnfoldedOverTimeStepStrain(unfoldBarrier, refoldBarrier, numRuns, vf, nu
     ax.set_xlabel("simulation frame")
     ax.set_ylabel(f"number of unfolded molecules (%)")
     ax.legend()
+    ax.semilogx()
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}unfoldedMol_vf{vf}.jpg")
 
     plt.close()
@@ -236,7 +237,7 @@ def densityUnfoldedCorrelation(barrier, refoldBarrier, runNum , vf, numMol, boxL
         prefix = f"stepStrain{strainFraction}_"
     elif simType == "gelation":
         prefix = ""
-    voxelSize = 0.07 * boxLength
+    voxelSize = 0.1 * boxLength
     voxelUnfoldedCount = defaultdict(int)
     voxelParticleCount = defaultdict(int)
     moleculeAngles = defaultdict(list)
@@ -260,7 +261,7 @@ def densityUnfoldedCorrelation(barrier, refoldBarrier, runNum , vf, numMol, boxL
 
     
     angles = calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
-    frame = max(angles.keys())
+    frame = 0
 
     # count how many particles per voxel (discrete)
     for pNum, p in enumerate(particles):
@@ -323,8 +324,9 @@ def densityUnfoldedCorrelation(barrier, refoldBarrier, runNum , vf, numMol, boxL
     plt.xlabel("mean molecule angle")
     meanCorr = np.mean(corrFunc)
     print(meanCorr)
-    plt.savefig(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs/densityUnfoldingCorr.jpg")
+    plt.savefig(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/figs/densityUnfoldingCorrAtStart.jpg")
     plt.clf()
+    plt.close()
     #plt.show()
     return allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty
 
@@ -356,7 +358,7 @@ def calcAvDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf, numMol
 
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorrAtStart.pkl", "rb") as f:
                 allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty = pickle.load(f)
                 print(len(allCountsIncEmpty))
             barrierAllCounts[barrier].append(allCountsIncEmpty)
@@ -432,8 +434,7 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
     labels2 = [(1, 0), (1, 1), (1, 2), (1, 3), (1, 4)]
 
 
-    allFilteredCounts = []
-    allFilteredAngles = []
+
 
     colours = (["black", "dimgrey", "grey", "darkgrey", "silver"])
     for i, (barrier, suffix) in enumerate(zip(unfoldBarriers, suffixes)):
@@ -477,6 +478,8 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
         print(mode_angle, mean_angle)
 
     for barrier in unfoldBarriers:
+        allFilteredCounts = []
+        allFilteredAngles = []
         if bondsPerAtom == 2:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}{suffix}"
         else:
@@ -488,7 +491,7 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
             timesteps = pickle.load(f)
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
-            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorr.pkl", "rb") as f:
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/densityUnfoldedCorrAtStart.pkl", "rb") as f:
                 allCounts, allMeanAngles, meanCorr, allCountsIncEmpty, allMeanAnglesIncEmpty = pickle.load(f)
             filtered = [(v, n) for v, n in zip(allCountsIncEmpty, allMeanAnglesIncEmpty)
                         if not (v == 0 and n == 0)]
@@ -496,7 +499,7 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
             allFilteredCounts.extend(filteredCounts)
             allFilteredAngles.extend(filteredAngles)
 
-        h = ax.hist2d(allFilteredAngles, allFilteredCounts, bins = (40, 40), range = [[20, 200], [0, 200]], norm = mcolors.PowerNorm(0.4), cmap = plt.cm.plasma)
+        h = ax.hist2d(allFilteredAngles, allFilteredCounts, bins = (40, 40), range = [[20, 200], [0, 140]], norm = mcolors.PowerNorm(0.4), cmap = plt.cm.plasma)
         if barrier == 5: 
             ax.add_patch(patches.Rectangle(xy = (120, 0), width = 65, height = 25, linewidth = 1.5, color = "white", linestyle = "--", fill = False))
     ax.set_xticks([60, 120, 180])
@@ -505,9 +508,10 @@ def plotBimodalAndDensityUnfoldedCorr(unfoldBarriers, refoldBarrier, numRuns, vf
 
     #fig.text(0.5, 0.52, "molecule angle", ha='center', fontsize=12)
     fig.text(0.5, 0.04, f"molecule angle (\u03B8)", ha='center', fontsize=15)
-
+    fig.suptitle(f"strain fraction = {strainFraction}")
     #plt.tight_layout()
-    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/bimodalAndDensityUnfoldedCorr.jpg")
+    plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/atStartbimodalAndDensityUnfoldedCorr_strainFraction{strainFraction}.jpg")
+    plt.close()
     return
 
 
@@ -597,6 +601,7 @@ def anglePopulation(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
     plt.tight_layout()
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/barrierAnglePop_vf{vf}.jpg")
     print("plotted folded vs unfolded population by simulation end..")
+    plt.close()
     return
 
 def avUnfoldPerFrame(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFraction):
@@ -659,61 +664,68 @@ def avUnfoldPerFrame(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLeng
     return avNewUnfoldedMol, avNewUnfoldedMolErr
 
 
-def plotCrosslinkPercentAtPercAndSimEnd(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFraction):
-    """plots the percentage of possible crosslinks made at percolation and at the end of the simulation. Also plots
-        percentage of molecules in the system that have unfolded at percolation and at the end of the simulation."""
-    percAt = []
+def plotCrosslinkPercentAtStartAndSimEnd(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFractions):
+    """plots the percentage of possible crosslinks at beginning and end of the simulation. Also plots
+        percentage of molecules in the system that have unfolded at beginning and end of the simulation."""
+
     colours = (["black", "dimgrey", "grey", "darkgrey", "silver"])
+    reds = (["maroon", "firebrick", "indianred", "lightcoral", "mistyrose"])
+    blues = (["navy", "mediumblue", "royalblue", "cornflowerblue", "lightsteelblue"])
     allnBonds = defaultdict(list)
     avnBonds = {}
     avnBondsErr = {}
-    if simType == "step strain":
-        prefix = f"stepStrain{strainFraction}_"
-    elif simType == "gelation":
-        prefix = ""
     fig, ax1 = plt.subplots()
-    for i, (barrier, suffix) in enumerate(zip(unfoldBarriers, suffixes)):
-        if bondsPerAtom == 2:
-            conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}{suffix}"
-        else:
-            conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
-            if prob < 1:
-                conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avPercolation.pkl", "rb") as f:
-            avPercolation, avPercolationErr = pickle.load(f)
-        with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
-            avUnfold, avUnfoldErr = pickle.load(f)
-        for runNum in range(numRuns):
-            filename = f"Run{runNum}_{conditions}"
-            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
-                nBonds = pickle.load(f)
-            allnBonds[barrier].append(nBonds)
-        avnBondsArray = np.array(allnBonds[barrier])
-        percentage = ((avnBondsArray - numMol * 2) / (numMol * 3) )* 100
-        avnBonds[barrier] = percentage.mean(axis = 0)
-        avnBondsErr[barrier] = percentage.std(axis = 0)
-        percAt.append(np.where(avPercolation[barrier] == 3)[0][0])
-    atPercBonds = ax1.errorbar(unfoldBarriers, [avnBonds[b][percAt[i]]for b in unfoldBarriers],
-                                yerr = [avnBondsErr[b][percAt[i]] for b in unfoldBarriers], color = "cornflowerblue", fmt = "D--", mfc = "none", label = "at gelation")
-    simEndBonds = ax1.errorbar(unfoldBarriers, [avnBonds[b][-1] for b in unfoldBarriers],
-                                yerr = [avnBondsErr[b][-1] for b in unfoldBarriers], color = "cornflowerblue", fmt = "D--", label = "at simulation end")
-    ax1.set_xlabel("$E_U$ (kT)", fontsize = 12)
-    ax1.set_xticks([1, 2, 3, 4, 5])
-    ax1.set_xticklabels([1, 2, 3, 4, 5])
+    ax1.set_xlabel("strain fraction", fontsize = 12)
+    ax1.set_xticks([0.05, 0.1, 0.15, 0.2])
+    ax1.set_xticklabels([0.05, 0.10, 0.15, 0.20])
     ax1.set_ylabel("possible crosslinks made (%)", fontsize = 12, color = "cornflowerblue")
     ax2 = ax1.twinx()
+    offset = 0.004
+    for strainFraction in strainFractions:
+        if simType == "step strain":
+            prefix = f"stepStrain{strainFraction}_"
+        elif simType == "gelation":
+            prefix = ""
+        
+        for i, (barrier, suffix) in enumerate(zip(unfoldBarriers, suffixes)):
+            if bondsPerAtom == 2:
+                conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}{suffix}"
+            else:
+                conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
+                if prob < 1:
+                    conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
 
-    atPercUnfold = ax2.errorbar(unfoldBarriers, [(avUnfold[b, s][percAt[i]] / numMol) * 100 for b, s in zip(unfoldBarriers, suffixes) ],
-                  yerr = [(avUnfoldErr[b, s][percAt[i]] / numMol) * 100 for b, s in zip(unfoldBarriers, suffixes)],
-                color = "red", fmt = "D--", mfc = "none", label = "at gelation")
-    simEndUnfold = ax2.errorbar(unfoldBarriers, [(avUnfold[b, s][-1] / numMol) * 100 for b, s in zip(unfoldBarriers, suffixes)],
-                  yerr = [(avUnfoldErr[b, s][-1] / numMol) * 100 for b, s in zip(unfoldBarriers, suffixes)], color = "red", fmt = "D--",
-                 label = "at simulation end")
+            with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "rb") as f:
+                avUnfold, avUnfoldErr = pickle.load(f)
+            for runNum in range(numRuns):
+                filename = f"Run{runNum}_{conditions}"
+                with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/nBonds.pkl", "rb") as f:
+                    nBonds = pickle.load(f)
+                allnBonds[barrier].append(nBonds)
+            avnBondsArray = np.array(allnBonds[barrier])
+            percentage = ((avnBondsArray - numMol * 2) / (numMol * 3) )* 100
+            avnBonds[barrier] = percentage.mean(axis = 0)
+            avnBondsErr[barrier] = percentage.std(axis = 0)
+
+        for i, (b, s) in enumerate(zip(unfoldBarriers, suffixes)):
+            
+            atBeginningBonds = ax1.errorbar(strainFraction - offset, [avnBonds[b][0]],
+                                        yerr = [avnBondsErr[b][0]], color = blues[i], fmt = "D--", mfc = "none", label = "pre-strain")
+            simEndBonds = ax1.errorbar(strainFraction - offset, [avnBonds[b][-1]],
+                                        yerr = [avnBondsErr[b][-1]], color = blues[i], fmt = "D--", label = "post-strain")
+
+
+            atBeginningUnfold = ax2.errorbar(strainFraction + offset, [(avUnfold[b, s][0] / numMol) * 100 ],
+                        yerr = [(avUnfoldErr[b, s][0] / numMol) * 100],
+                        color = reds[i], fmt = "D--", mfc = "none", label = "pre-strain")
+            simEndUnfold = ax2.errorbar(strainFraction + offset, [(avUnfold[b, s][-1] / numMol) * 100],
+                        yerr = [(avUnfoldErr[b, s][-1] / numMol) * 100], color = reds[i], fmt = "D--",
+                        label = "post-strain")
     lines, labels = ax1.get_legend_handles_labels()
     lines2, labels2 = ax2.get_legend_handles_labels()
-    ax2.legend(lines + lines2, labels + labels2, loc = "right")
+    #ax2.legend(lines + lines2, labels + labels2, loc = "right")
     ax2.set_ylabel("unfolded molecules (%)", color = "red")
     plt.tight_layout()
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/crosslinkPercent.jpg")
-
+    plt.close()
     return
