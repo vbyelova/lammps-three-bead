@@ -14,18 +14,18 @@ from modules.generateLammpsInput import *
 # first input value is unfolding barrier height
 # second input value is minimum energy for unfolded state
 
-barrierToUnfold = [2, 4]
+barrierToUnfold = [5]
 barrierToRefold = 2
 
-numRuns = 10
+numRuns = 1
 vf = [0.07]
 
-boxLength = 50
-prob = 1 # probability of unfolding
+boxLength = 40
+prob = 0.7 # probability of unfolding
 bondsPerAtom = 2
 
 simType = "step strain"
-strainFractions = [0.05, 0.1, 0.15, 0.2]
+strainFractions = [0.05, 0.2]
 
 #generate molecule input file
 
@@ -33,7 +33,7 @@ for volfrac in vf:
     for barrier in barrierToUnfold:
         numPar = (boxLength**3 * volfrac) / ((1 * 2 **(1 / 6))**3 * (np.pi / 6))
         numMol = int(numPar / 3) + 1
-        conditions = f"unfold{barrier}_refold{barrierToRefold}_Vf{volfrac}_mol{numMol}"
+        conditions = f"unfold{barrier}_refold{barrierToRefold}_Vf{volfrac}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}"
 
         files = []
         for n in range (0, numRuns):

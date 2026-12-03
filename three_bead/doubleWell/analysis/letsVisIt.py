@@ -18,20 +18,20 @@ from modules.loadForVis import *
 unfoldBarriers = [1]
 refoldBarrier = 2
 numRuns = 1
-vf = 0.07
-numMol = 3939
-boxLength = 50
+vf = 0.02
+numMol = 9004
+boxLength = 100
 suffixes = [""]
 bondsPerAtom = 2
-prob = 1
+prob = 0.1
 
 simType = "step strain"
 strainFraction = 0.2
 prefix = f"stepStrain{strainFraction}_"
 for barrier, suffix in zip(unfoldBarriers, suffixes):
-    conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}{suffix}"
+    conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     for runNum in range(numRuns):
-        runNum = 3
+
         filename = f"Run{runNum}_{conditions}"
         systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
 
@@ -70,8 +70,8 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
 
         angles = calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
         unfoldedMols = unfoldedMolecules(barrier, refoldBarrier, runNum, vf, numMol, angles, bondsPerAtom, prob, suffix, simType, strainFraction)     
-        loadForceVis(barrier, refoldBarrier, runNum, vf, numMol,boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
-        #loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particles, bondsPerAtom, prob, suffix, simType, strainFraction)
+        #loadForceVis(barrier, refoldBarrier, runNum, vf, numMol,boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
+        loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
 #parCoordination = particleCoordination(barrier, refoldBarrier, runNum, vf, numMol, nBonds, bondInfo, timesteps)
 #loadCoordVis(barrier, refoldBarrier, runNum, vf, numMol, particles, timesteps, parCoordination)
 

@@ -20,19 +20,19 @@ from modules.calcRheology import *
 from modules.parallelPercolation import *
 
 # let's get the system data first
-unfoldBarriers = [1, 2, 3, 4, 5]#[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
-suffixes = ["", "", "", "", ""]#["", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ"]
+unfoldBarriers = [1, 5]#[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+suffixes = ["", ""]#["", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ"]
 refoldBarrier = 2
-numRuns = 10
+numRuns = 1
 
-vf = 0.07
-numMol = 3939
-boxLength = 50
+vf = 0.02
+numMol = 9004
+boxLength = 100
 bondsPerAtom = 2
-prob = 1
+prob = 0.1
 
 simType = "step strain"
-strainFractions = [0.05, 0.1, 0.15, 0.2]
+strainFractions = [0.05, 0.2]
 manyStrainParams = (unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFractions)
 
 for barrier, suffix in zip(unfoldBarriers, suffixes):
@@ -43,9 +43,9 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}{suffix}"
         else:
             conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
-            if prob < 1:
-                conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-    
+        if prob < 1:
+            conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
+
         for runNum in range(numRuns):
             filename = f"Run{runNum}_{conditions}"
             systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
@@ -142,7 +142,7 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
                 pickle.dump((avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr), f)
         plotBimodalAndDensityUnfoldedCorr(*manyRunParams)    
 
-        #plotUnfoldedOverTimeStepStrain(*manyRunParams)
+        plotUnfoldedOverTimeStepStrain(*manyRunParams)
 # if not os.path.exists(f"../mechanics_runs/boxLengtsh{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/atPercFractalDims.pkl"):
 #     atPercFinalFractalDims, atPercFinalFractalDimsError, atPercCorrLength, atPercCorrLengthErr = (
 #                                                                             findAllFractalDims(unfoldBarriers, refoldBarrier,

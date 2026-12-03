@@ -268,6 +268,7 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
 
         f.write(f"dump angles all local {Nwrite} ../stepStrain{strainFraction}_output/moleculeangles.dat"
                 f" index c_angles c_angle_pe\n\n")
+        f.write(f"dump_modify angles sort id\n")
         f.write(f"dump_modify angles every v_s\n")
         f.write(f"dump_modify 1 every v_s\n")
         f.write(f"dump_modify 1 sort id\n")
