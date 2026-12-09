@@ -6,7 +6,7 @@ from random import randint
 
 def generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom):
     """file to set variables and write out lammps input file for gelation and network growth simulation."""
-    Nsteps = 700000 
+    Nsteps = 1500000 
     equilTime = 120000
     r_cutoff = 1.112462048
     seed = randint(100000, 999999)
@@ -154,13 +154,6 @@ def generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerA
 
     print(f"file written to ../mechanics_runs/{conditions}/{filename}")
 
-def prestructure(conditions, filename, boxLength, prob, bondsPerAtom):
-    """writes lammps input file for simulations with variable equilibration conditions.
-        Requirements:
-                - equilibration LJ / square well variable 
-                - gelation LJ as truncated repulsive (represents lamp switch on)
-                - V_f as 7%
-                - inclusion of unfolding as that's very nice for dimer monomerization"""
 
 def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom, strainFraction):
     """writes lammps input file for step strain simulations, runs based on restart file. """
@@ -247,6 +240,9 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"variable totalintra equal c_totalbonds[1]\n")
         f.write(f"variable totalinter equal c_totalbonds[2]\n")
         f.write(f"variable allbonds equal v_totalintra+v_totalinter\n\n")
+        f.write(f"compute angleindices all property/local aatom1 aatom2 aatom3\n")
+        f.write(f"compute angletheta all angle/local theta\n")
+        f.write(f"compute angle_pe all angle/local eng\n\n")
 
         f.write(f'fix nbonds all print v_s "$(step) ${{allbonds}}" '
                 f'file ../stepStrain{strainFraction}_output/nbonds.dat screen no title "# step nbonds"\n\n')
@@ -258,8 +254,6 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"compute bonddir all bond/local dx dy dz\n")
         f.write(f"compute bondlen all bond/local dist\n\n")
 
-        f.write(f"compute angles all angle/local theta\n")
-        f.write(f"compute angle_pe all angle/local eng\n\n")
 
         f.write(f"dump bondinfo all local {Nwrite} ../stepStrain{strainFraction}_output/bondinfo.dat"
                 f" index c_bondedatomid1 c_bondedatomid2"
@@ -267,8 +261,7 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"dump_modify bondinfo every v_s\n")
 
         f.write(f"dump angles all local {Nwrite} ../stepStrain{strainFraction}_output/moleculeangles.dat"
-                f" index c_angles c_angle_pe\n\n")
-        f.write(f"dump_modify angles sort id\n")
+                f" index c_angleindices[*] c_angletheta c_angle_pe\n\n")
         f.write(f"dump_modify angles every v_s\n")
         f.write(f"dump_modify 1 every v_s\n")
         f.write(f"dump_modify 1 sort id\n")
@@ -281,7 +274,7 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
         f.write(f"run 10\n\n")
 
         # shear to certain tilt factor
-        f.write(f"fix shear all deform 1 xy final {boxLength * strainFraction} remap v\n")
+        f.write(f"fix shear all deform 1 xy final {boxLength * strainFraction} remap x\n")
         f.write(f"run {int(Nsteps * 0.04)}\n\n")
 
         # hold at fixed strain

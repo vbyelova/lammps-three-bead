@@ -13,13 +13,14 @@ from collections import defaultdict
 from .parseDump import *
 from .calcPercolation import *
 
-def boxCounting(filename, boxLength, timesteps, percDims, atPerc):
+def boxCounting(filename, boxLength, timesteps, percDims, atPerc, xy):
     """A function to count the number of particles in given boxLength intervals. First the number of voxels and
         their sizes is decided. Then bins are made to represent the voxels and digitize decides which voxel
         each particle belongs to. The unique voxels are counted and added to a list."""
     
     with open(filename, "rb") as f:
         particles = pickle.load(f)
+
 
     particleSize = 2**(1/6)
     halfLength = 0.5 * boxLength
@@ -39,6 +40,8 @@ def boxCounting(filename, boxLength, timesteps, percDims, atPerc):
         percAtFrame = particles[0].properties.shape[0] - 1
         print("false, num frames is ", percAtFrame)
 
+    lx = xy[percAtFrame]
+
     print(f"currently in {filename}")
     for vNum, v in enumerate(numVoxels):
         bins = np.linspace(- halfLength, halfLength, v + 1)
@@ -51,6 +54,9 @@ def boxCounting(filename, boxLength, timesteps, percDims, atPerc):
             y = p.properties[percAtFrame, 2]
             z = p.properties[percAtFrame, 3]
 
+            yRatio = (y + 0.5*boxLength) / boxLength
+            x -= yRatio * lx
+        
             xVox = np.digitize(x, bins) - 1   #digitize returns 1-based, so -1
             yVox = np.digitize(y, bins) - 1
             zVox = np.digitize(z, bins) - 1
@@ -84,7 +90,10 @@ def avBoxCounting(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength,
             with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/percDims.pkl", "rb") as f:
                 percDims = pickle.load(f)
 
-            totalUniqueVoxels = boxCounting(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", boxLength, timesteps, percDims, True)
+            with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/xy.pkl", "rb") as f:
+                xy = pickle.load(f)
+            
+            totalUniqueVoxels = boxCounting(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl", boxLength, timesteps, percDims, True, xy)
             allUniqueCounts.append([item[1] for item in totalUniqueVoxels])
             voxelSizes = [item[0] for item in totalUniqueVoxels]
 
@@ -206,8 +215,11 @@ def findAllFractalDims(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
                         s.close()
                     continue
                 validRuns += 1
+                with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/xy.pkl", "rb") as f:
+                    xy = pickle.load(f)
+            
                 totalUniqueVoxels = boxCounting(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/particleTraj.pkl",
-                                                boxLength, timesteps, percDims, atPerc)
+                                                boxLength, timesteps, percDims, atPerc, xy)
                 dimsAndBreak = calcFractalDimension(barrier, refoldBarrier, runNum, vf, numMol, 
                                                     totalUniqueVoxels, boxLength, percDims, atPerc, bondsPerAtom, prob, suffix, simType, strainFraction)
                 if dimsAndBreak[0] == 2:

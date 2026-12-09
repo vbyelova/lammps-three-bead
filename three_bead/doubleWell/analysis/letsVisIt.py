@@ -15,12 +15,12 @@ from modules.parseRDF import *
 from modules.loadForVis import *
 
 # let's get the system data first
-unfoldBarriers = [1]
+unfoldBarriers = [5]
 refoldBarrier = 2
 numRuns = 1
 vf = 0.02
-numMol = 9004
-boxLength = 100
+numMol = 1126
+boxLength = 50
 suffixes = [""]
 bondsPerAtom = 2
 prob = 0.1
@@ -32,7 +32,7 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
     conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     for runNum in range(numRuns):
 
-        filename = f"Run{runNum}_{conditions}"
+        filename = f"Run0_{conditions}"
         systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
 
         boxLength, Npar, Nsteps, Nwrite, equilTime = systemData[0], systemData[1], systemData[2], systemData[3], systemData[4]
@@ -65,12 +65,13 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
                 timesteps = pickle.load(f)
                 print(timesteps)
 
-
+        with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis/xy.pkl", "rb") as f:
+            xy = pickle.load(f)
 
 
         angles = calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
         unfoldedMols = unfoldedMolecules(barrier, refoldBarrier, runNum, vf, numMol, angles, bondsPerAtom, prob, suffix, simType, strainFraction)     
-        #loadForceVis(barrier, refoldBarrier, runNum, vf, numMol,boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
+        loadForceVis(barrier, refoldBarrier, runNum, vf, numMol,boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction, xy)
         loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction)
 #parCoordination = particleCoordination(barrier, refoldBarrier, runNum, vf, numMol, nBonds, bondInfo, timesteps)
 #loadCoordVis(barrier, refoldBarrier, runNum, vf, numMol, particles, timesteps, parCoordination)

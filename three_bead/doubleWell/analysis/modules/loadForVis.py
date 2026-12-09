@@ -40,7 +40,7 @@ def forceNormal(force, minForce, maxForce):
     norm = (force - minForce) / (maxForce - minForce)
     return norm
 
-def loadForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction):
+def loadForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particles, unfoldedMols, angles, bondsPerAtom, prob, suffix, simType, strainFraction, xy):
     """visualises trajectories over time according to unfolding degree of molecule."""
     if simType == "step strain":
         prefix = f"stepStrain{strainFraction}_"
@@ -61,9 +61,8 @@ def loadForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particle
         timesteps = pickle.load(f)
     #pores = calcPorosity(barrier, refoldBarrier, runNum, vf, numMol, boxLength)
     frames = len(timesteps)
-    minAngle = min(min(angles.values()))
-    maxAngle = max(max(angles.values()))
-    print(minAngle, maxAngle)
+    allAngles = np.array([theta for frame in angles.values() for theta in frame.values()])
+    minAngle, maxAngle = allAngles.min(), allAngles.max()
     for frame in range(frames):
         frame_cgo = []
         
@@ -71,8 +70,12 @@ def loadForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particle
             x = particles[num].properties[frame, 1]
             y = particles[num].properties[frame, 2]
             z = particles[num].properties[frame, 3]
-            molID = int(particles[num].properties[frame, 5])
-            
+            molID = int(particles[num].properties[frame, 5]) - 1
+
+            lx = xy[frame]
+            yRatio = (y + 0.5*boxLength) / boxLength
+            x -= yRatio * lx
+
             if molID < len(angles[frame]):
                 angle = angles[frame][molID]
         
@@ -86,7 +89,7 @@ def loadForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particle
 
         #     r, g, b = 0, 0.5, 0
         #     frame_cgo.extend([cgo.COLOR, r, g, b, cgo.SPHERE, x, y, z, poreRadius])
-        cmd.load_cgo(frame_cgo, f"angle_unfold{barrier}_Run{runNum}_Vf{vf}_mol{numMol}", state = frame + 1)
+        cmd.load_cgo(frame_cgo, f"angle_unfold{barrier}_Run{runNum}_Vf{vf}_mol{numMol}parz", state = frame + 1)
 
     cmd.zoom("all", buffer = 5)
     cmd.bg_color("white")
@@ -112,7 +115,7 @@ def loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, part
         conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
     if prob < 1:
         conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
-    allAngles = np.concatenate([np.asarray(a).ravel() for a in angles.values()])
+    allAngles = np.array([theta for frame in angles.values() for theta in frame.values()])
     minAngle, maxAngle = allAngles.min(), allAngles.max()
     filename = f"Run{runNum}_{conditions}"
     with open(f"../mechanics_runs/{conditions}/{prefix}timesteps.pkl", "rb") as f:
@@ -139,11 +142,12 @@ def loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, part
             x1 = particles[atom1index].properties[frame, 1]
             y1 = particles[atom1index].properties[frame, 2]
             z1 = particles[atom1index].properties[frame, 3]
-            molID1 = int(particles[atom1index].properties[frame, 5])
-            molID2 = int(particles[atom2index].properties[frame, 5])          
+            molID1 = int(particles[atom1index].properties[frame, 5]) - 1
+            molID2 = int(particles[atom2index].properties[frame, 5]) - 1      
             if molID1 == molID2:
-                angle = angles[frame][molID1 - 1]
+                angle = angles[frame][molID1]
                 r, g, b = angleToColour(angle, minAngle, maxAngle)
+                
             if molID1 != molID2:
                 r = 1
                 g = 0.765
@@ -154,15 +158,16 @@ def loadBondForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, part
             y2 = particles[atom2index].properties[frame, 2]
             z2 = particles[atom2index].properties[frame, 3]            
             # if 10 < z < 25:
-            val = 0.2#forceNormal(largestBondForce, minForce, maxForce)
-            lx = moddedX[frame][1]
-            box = np.array([lx, boxLength, boxLength])
+            val = forceNormal(largestBondForce, minForce, maxForce)
 
             r1 = np.array([x1, y1, z1])
             r2 = np.array([x2, y2, z2])
             dr = r2 - r1
-            if np.any(np.abs(dr) >= 0.5 * box):
-                continue
+            
+            lx = moddedX[frame][1]
+            box = np.array([lx, boxLength, boxLength])
+
+            if np.any(np.abs(dr) >= 0.5 * box):                continue
                 # cylinderParts = periodicCylinder(x1, y1, z1, x2, y2, z2, boxLength, moddedX, frame)
                 # for part1, part2 in cylinderParts:
                 #     frame_cgo.extend([cgo.ALPHA, val, cgo.CYLINDER, *part1, *part2, 0.5, 0, 1, 0.5, *forceColour])

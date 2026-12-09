@@ -29,21 +29,28 @@ def calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, s
     systemData = parseSystemData(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/systemData.txt", simType)
     boxLength, Npar, Nsteps, Nwrite, equilTime = systemData[0], systemData[1], systemData[2], systemData[3], systemData[4]
     
-    angles = defaultdict(list)
-    frame = 0
-    counter = 0
+    angles = {}
+
+    frame = -1
     with open(f"../mechanics_runs/{conditions}/{filename}/{prefix}output/moleculeangles.dat", "r") as f:
         print("opened file")
-        for line in f.readlines():
-            if re.search(r"\d+\s[\d.]+\s-?[\d.]+", line):
-                angles[frame].append(float(line.rsplit()[1]))
-                counter += 1
-                if counter == numMol:
-                    frame += 1
-                    counter = 0
-    
+        lines = iter(f)
+        for line in lines:
+            if line.startswith("ITEM: TIMESTEP"):
+                frame += 1
+                angles[frame] = {}
+            elif line.startswith("ITEM: ENTRIES"):
+                continue
+            elif line.startswith("ITEM:") or not line.strip():
+                continue
+            else:
+                info = line.split()
+                if len(info) == 6 and "e" not in info[0]: 
+                    molNum = (int(info[1]) - 1) // 3
+                    angles[frame][molNum] = float(info[4])
     print("parsed angles..")
     return angles
+
 
 def unfoldedMolecules(barrier, refoldBarrier, runNum, vf, numMol, angles, bondsPerAtom, prob, suffix, simType, strainFraction):
     """makes a list of molecules that are unfolded (have an angle of 120-180). Calculates the unfolded angle
@@ -218,7 +225,8 @@ def bimodalAngle(barrier, refoldBarrier, runNum, vf, numMol, boxLength, bondsPer
         conditions = f"unfold{barrier}_refold{refoldBarrier}_Vf{vf}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
     filename = f"Run{runNum}_{conditions}"
     angles = calcAngles(barrier, refoldBarrier, runNum, vf, numMol, bondsPerAtom, prob, suffix, simType, strainFraction)
-    finalFrameAngles = angles[int(len(angles)-1)]
+    lastFrame = max(angles)        
+    finalFrameAngles = np.array([angles[lastFrame][m] for m in sorted(angles[lastFrame])])
     hist, bins = np.histogram(finalFrameAngles, bins = np.linspace(0,200, 31))
     plt.hist(finalFrameAngles, bins = bins, color = "pink")
     plt.legend([f"vf = {vf}\nunfolding barrier  = {barrier} kT\n num. mol. = {numMol}"])

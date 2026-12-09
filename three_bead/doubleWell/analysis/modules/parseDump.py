@@ -142,8 +142,9 @@ def parseStressAndStrain(barrier, refoldBarrier, runNum, vf, numMol, boxLength, 
         and calculates strain"""
     stresses = []
     length_changes = []
-    strains = [0]
+    strains = []
     timesteps = []
+    xy = []
     if simType == "step strain":
         prefix = f"stepStrain{strainFraction}_"
     elif simType == "gelation":
@@ -164,14 +165,14 @@ def parseStressAndStrain(barrier, refoldBarrier, runNum, vf, numMol, boxLength, 
             line = line.strip()
             info = line.rsplit()
             stresses.append(float(info[1]) / boxLength**3)
-            length_changes.append(float(info[4]))
             timesteps.append(int(info[0]))
+            xy.append(float(info[4]))
 
     for w in range(1, len(length_changes)):
         strains.append(length_changes[w]/ boxLength)
 
     print("extracted stress and strain along x..")
-    return stresses, strains
+    return stresses, strains, xy
 
 def calcAvStressAndStrain(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLength, bondsPerAtom, prob, suffixes, simType, strainFraction):
     """takes average of stresses and strains across runs"""

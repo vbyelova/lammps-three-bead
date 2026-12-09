@@ -18,22 +18,27 @@ barrierToUnfold = [5]
 barrierToRefold = 2
 
 numRuns = 1
-vf = [0.07]
+vf = [0.02, 0.05, 0.07, 0.1]
 
-boxLength = 40
-prob = 0.7 # probability of unfolding
+boxLength = 50
+prob = 0.1 # probability of unfolding
 bondsPerAtom = 2
 
 simType = "step strain"
-strainFractions = [0.05, 0.2]
-
+strainFractions = [0.05, 0.1, 0.15, 0.2]
+suffix = ""
 #generate molecule input file
 
 for volfrac in vf:
     for barrier in barrierToUnfold:
         numPar = (boxLength**3 * volfrac) / ((1 * 2 **(1 / 6))**3 * (np.pi / 6))
         numMol = int(numPar / 3) + 1
-        conditions = f"unfold{barrier}_refold{barrierToRefold}_Vf{volfrac}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}"
+        if bondsPerAtom == 2:
+            conditions = f"unfold{barrier}_refold{barrierToRefold}_Vf{volfrac}_mol{numMol}{suffix}"
+        else:
+            conditions = f"unfold{barrier}_refold{barrierToRefold}_Vf{volfrac}_mol{numMol}_bondsPerAtom{bondsPerAtom}{suffix}"
+        if prob < 1:
+            conditions = f"unfold{barrier}_refold{barrierToRefold}_Vf{volfrac}_mol{numMol}_bondsPerAtom{bondsPerAtom}_prob{prob}{suffix}"
 
         files = []
         for n in range (0, numRuns):
