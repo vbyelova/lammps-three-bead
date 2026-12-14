@@ -20,16 +20,16 @@ from modules.calcRheology import *
 from modules.parallelPercolation import *
 
 # let's get the system data first
-unfoldBarriers = [5]#[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
-suffixes = [""]#["", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ"]
+unfoldBarriers = [1, 2, 3, 4, 5]#[1, 1, 2, 2, 3, 3, 4, 4, 5, 5]
+suffixes = ["", "", "", "", ""]#["", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ", "", "NOPERCOLATIONNOLJ"]
 refoldBarrier = 2
-numRuns = 1
+numRuns = 5
 
-vf = 0.02
-numMol = 1126
+vf = 0.07
+numMol = 3939
 boxLength = 50
 bondsPerAtom = 2
-prob = 0.1
+prob = 1
 
 simType = "step strain"
 strainFractions = [0.05,0.1,0.15,0.2]
@@ -123,20 +123,20 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
                     pickle.dump(xy, f)
 
                 
-        # if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl"):
-        #     avUnfoldOverTime, avUnfoldOverTimeErr = unfoldedOverTime(*manyRunParams)
-        #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "wb") as f:
-        #         pickle.dump((avUnfoldOverTime, avUnfoldOverTimeErr), f)
+        if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl"):
+            avUnfoldOverTime, avUnfoldOverTimeErr = unfoldedOverTime(*manyRunParams)
+            with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/unfoldedOverTime.pkl", "wb") as f:
+                pickle.dump((avUnfoldOverTime, avUnfoldOverTimeErr), f)
 
-        # if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avStressAndStrain.pkl"):
-        #     avStresses, avStressesErr, avStrains, avStrainsErr = calcAvStressAndStrain(*manyRunParams)
-        #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avStressAndStrain.pkl", "wb") as f:
-        #         pickle.dump((avStresses, avStressesErr, avStrains, avStrainsErr), f)
+        if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avStressAndStrain.pkl"):
+            avStresses, avStressesErr, avStrains, avStrainsErr = calcAvStressAndStrain(*manyRunParams)
+            with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avStressAndStrain.pkl", "wb") as f:
+                pickle.dump((avStresses, avStressesErr, avStrains, avStrainsErr), f)
 
-        # if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl"):
-        #     avShearModuli, avShearModuliErr = calcAvShearModulus(*manyRunParams)
-        #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "wb") as f:
-        #         pickle.dump((avShearModuli, avShearModuliErr), f)
+        if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl"):
+            avShearModuli, avShearModuliErr = calcAvShearModulus(*manyRunParams)
+            with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "wb") as f:
+                pickle.dump((avShearModuli, avShearModuliErr), f)
 
         # if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/densityUnfoldedCorrAtStart.pkl"):        
         #     avAllCounts, avAllCountsErr, avAllMeanAngles, avAllMeanAnglesErr, avCorrFuncs, avCorrFuncsErr = calcAvDensityUnfoldedCorr(*manyRunParams)
@@ -197,7 +197,7 @@ for barrier, suffix in zip(unfoldBarriers, suffixes):
 #     avCoordination, avCoordinationErr = plotAvCoordination(*manyRunParams)
 #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/avCoordination.pkl", "wb") as f:
 #         pickle.dump((avCoordination, avCoordinationErr), f)
-#plotShearModuli(*manyStrainParams)
+plotShearModuli(*manyStrainParams)
 # if not os.path.exists(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl"):
 #     shearModuli, shearModuliErr = calcAvShearModulus(*manyRunParams)
 #     with open(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/{prefix}data/shearModuli.pkl", "wb") as f:

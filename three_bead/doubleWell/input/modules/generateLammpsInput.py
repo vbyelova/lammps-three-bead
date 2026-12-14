@@ -6,7 +6,7 @@ from random import randint
 
 def generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom):
     """file to set variables and write out lammps input file for gelation and network growth simulation."""
-    Nsteps = 1500000 
+    Nsteps = 700000 
     equilTime = 120000
     r_cutoff = 1.112462048
     seed = randint(100000, 999999)
@@ -220,16 +220,16 @@ def stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom,
 
         # output stress and change in box tilt
         f.write(f"# calculate global scalar stress and strain\n")
-        f.write(f"variable xy equal xy\n")
+        f.write(f"variable tilt equal xy\n")
+        f.write(f"variable vol equal vol\n")
         f.write(f"compute individualstress all stress/atom NULL\n")
-        f.write(f"compute stress all reduce sum c_individualstress[1] c_individualstress[2] c_individualstress[3]\n\n")
+        f.write(f"compute stress all reduce sum c_individualstress[4]\n\n")
 
-        f.write(f"variable s1 equal c_stress[1]\n")
-        f.write(f"variable s2 equal c_stress[2]\n")
-        f.write(f"variable s3 equal c_stress[3]\n")
+        f.write(f"variable sxy equal -c_stress/v_vol\n")
 
-        f.write(f'fix stressoutput all print v_s "$(step) ${{s1}} ${{s2}} ${{s3}} ${{xy}}" '
-                f'file ../stepStrain{strainFraction}_output/stress.dat screen no title "# step sxx syy szz xy"\n\n')
+
+        f.write(f'fix stressoutput all print v_s "$(step) ${{sxy}} ${{tilt}}" '
+                f'file ../stepStrain{strainFraction}_output/stress.dat screen no title "# step sxy xy"\n\n')
 
         # output intramolecular angles and bond info
 

@@ -76,6 +76,11 @@ def loadForceVis(barrier, refoldBarrier, runNum ,vf, numMol, boxLength, particle
             yRatio = (y + 0.5*boxLength) / boxLength
             x -= yRatio * lx
 
+            if x >= 0.5 * boxLength:
+                print(x)
+            # if x <= 0.5 * -boxLength:
+            #     x += boxLength
+
             if molID < len(angles[frame]):
                 angle = angles[frame][molID]
         

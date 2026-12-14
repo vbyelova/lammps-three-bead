@@ -164,9 +164,9 @@ def parseStressAndStrain(barrier, refoldBarrier, runNum, vf, numMol, boxLength, 
                 continue
             line = line.strip()
             info = line.rsplit()
-            stresses.append(float(info[1]) / boxLength**3)
+            stresses.append(float(info[1]))
             timesteps.append(int(info[0]))
-            xy.append(float(info[4]))
+            xy.append(float(info[2]))
 
     for w in range(1, len(length_changes)):
         strains.append(length_changes[w]/ boxLength)

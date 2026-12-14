@@ -38,14 +38,13 @@ def calcAvShearModulus(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLe
         #plt.plot(timesteps, avStresses[barrier])
         #plt.show()
         for w in range(int(len(timesteps)/2), len(timesteps)):
-            shearModulus = avStresses[barrier][w] / avStrains[barrier][w]
+            shearModulus = avStresses[barrier][w] / strainFraction
             allShearModuli[barrier].append(shearModulus)
-            print(w, shearModulus)
 
         shearModuliArray = np.array(allShearModuli[barrier])
         avShearModulus[barrier] = np.mean(shearModuliArray)
         avShearModulusErr[barrier] = shearModuliArray.std()
-        print(avStresses[barrier][-1], avStrains[barrier][-1])
+        print(avStresses[barrier][-1])
         print(f"shear modulus in final frame for strain = {strainFraction} and E_U = {barrier}kT: {avShearModulus[barrier]} +- {avShearModulusErr[barrier]}")
     return avShearModulus, avShearModulusErr
 
@@ -55,7 +54,7 @@ def plotShearModuli(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
     fig, ax = plt.subplots()
     modulusPerStrain = defaultdict(list)
     modulusPerStrainErr = defaultdict(list)
-    for strainFraction in strainFractions:
+    for j, strainFraction in enumerate(strainFractions):
         for barrier in unfoldBarriers:
             if simType == "step strain":
                 prefix = f"stepStrain{strainFraction}_"
@@ -75,10 +74,10 @@ def plotShearModuli(unfoldBarriers, refoldBarrier, numRuns, vf, numMol, boxLengt
                 modulusPerStrainErr[barrier].append(avShearModuliErr[barrier])
         for i, barrier in enumerate(unfoldBarriers):
             ax.errorbar(strainFraction, avShearModuli[barrier], yerr = avShearModuliErr[barrier],
-                        label = f"$E_U$ = {barrier}kT", marker = "D", color = colours[i])
+                        label = f"$E_U$ = {barrier}kT" if j ==  0 else None, marker = "D", color = colours[i])
     ax.set_ylabel("shear modulus")
     ax.set_xlabel("step strain fraction")
-    # ax.legend()
+    ax.legend()
     plt.tight_layout()
     
     plt.savefig(f"../mechanics_runs/boxLength{boxLength}/vf{vf}/bondsPerAtom{bondsPerAtom}/prob{prob}/shearModuli.jpg")

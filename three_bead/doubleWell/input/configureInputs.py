@@ -14,14 +14,14 @@ from modules.generateLammpsInput import *
 # first input value is unfolding barrier height
 # second input value is minimum energy for unfolded state
 
-barrierToUnfold = [5]
+barrierToUnfold = [1, 2, 3, 4, 5]
 barrierToRefold = 2
 
-numRuns = 1
-vf = [0.02, 0.05, 0.07, 0.1]
+numRuns = 10
+vf = [0.07]
 
 boxLength = 50
-prob = 0.1 # probability of unfolding
+prob = 1 # probability of unfolding
 bondsPerAtom = 2
 
 simType = "step strain"
@@ -45,14 +45,14 @@ for volfrac in vf:
             filename = f"Run{n}_{conditions}"
             files.append(filename)    
 
-        if not os.path.exists("../runs"):
-                os.makedirs("../runs")
+        # if not os.path.exists("../runs"):
+        #         os.makedirs("../runs")
 
-        if not os.path.exists(f"../mechanics_runs/{conditions}"):
-            os.makedirs(f"../mechanics_runs/{conditions}")
-            quarticVals = calcDoubleWellCoeffs(barrier, barrierToRefold)
-            angle0, k2, k3, k4 = quarticVals[0], quarticVals[1], quarticVals[2], quarticVals[3]
-            writeAngleFile(angle0, k2, k3, k4, conditions)
+        # if not os.path.exists(f"../mechanics_runs/{conditions}"):
+        #     os.makedirs(f"../mechanics_runs/{conditions}")
+        #     quarticVals = calcDoubleWellCoeffs(barrier, barrierToRefold)
+        #     angle0, k2, k3, k4 = quarticVals[0], quarticVals[1], quarticVals[2], quarticVals[3]
+        #     writeAngleFile(angle0, k2, k3, k4, conditions)
 
         for filename in files:
             for strainFraction in strainFractions:
@@ -60,30 +60,30 @@ for volfrac in vf:
                     prefix = f"stepStrain{strainFraction}_"
                 elif simType == "gelation":
                     prefix = ""
-                if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/input"):
-                    os.makedirs(f"../mechanics_runs/{conditions}/{filename}/input")
-                    generateThreeBead(f"../mechanics_runs/{conditions}/{filename}/input/{filename}.in", numMol, boxLength)
-                if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/output"):
-                    os.makedirs(f"../mechanics_runs/{conditions}/{filename}/output")
-                generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom)
+                # if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/input"):
+                #     os.makedirs(f"../mechanics_runs/{conditions}/{filename}/input")
+                #     generateThreeBead(f"../mechanics_runs/{conditions}/{filename}/input/{filename}.in", numMol, boxLength)
+                # if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/output"):
+                #     os.makedirs(f"../mechanics_runs/{conditions}/{filename}/output")
+                # generateLammpsInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom)
 
-                if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}output"):
-                    os.makedirs(f"../mechanics_runs/{conditions}/{filename}/{prefix}output")
+                # if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}output"):
+                #     os.makedirs(f"../mechanics_runs/{conditions}/{filename}/{prefix}output")
 
-                if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis"):
-                    os.makedirs(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis")
+                # if not os.path.exists(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis"):
+                #     os.makedirs(f"../mechanics_runs/{conditions}/{filename}/{prefix}analysis")
 
                 if simType == "step strain":
                     stepStrainInput(conditions, filename, boxLength, numMol, prob, bondsPerAtom, strainFraction)
 
-        with open(f"../mechanics_runs/{conditions}/runScripts.py", "w") as f:
-            f.write(f"# run this script from {conditions} to run the simulations.\n")
-            f.write(f"import subprocess\n"
-                    f"import os\n\n")
-            for filename in files:
-                f.write(f"if not os.path.exists(f'../mechanics_runs/{conditions}/{filename}/input/log.lammps'):\n")
-                f.write(f"\tprint('running gelation simulation {filename}..')\n")
-                f.write(f"\tsubprocess.run(['lmp','-in','in.lammps'], cwd = '{filename}/input')\n\n")
-                for strainFraction in strainFractions:
-                    f.write(f"\tprint('running strain fraction = {strainFraction} simulation {filename}..')\n")
-                    f.write(f"\tsubprocess.run(['lmp','-in','stepStrain{strainFraction}_in.lammps'], cwd = '{filename}/input')\n\n")
+        # with open(f"../mechanics_runs/{conditions}/runScripts.py", "w") as f:
+        #     f.write(f"# run this script from {conditions} to run the simulations.\n")
+        #     f.write(f"import subprocess\n"
+        #             f"import os\n\n")
+        #     for filename in files:
+        #         f.write(f"if not os.path.exists(f'../mechanics_runs/{conditions}/{filename}/input/log.lammps'):\n")
+        #         f.write(f"\tprint('running gelation simulation {filename}..')\n")
+        #         f.write(f"\tsubprocess.run(['lmp','-in','in.lammps'], cwd = '{filename}/input')\n\n")
+        #         for strainFraction in strainFractions:
+        #             f.write(f"\tprint('running strain fraction = {strainFraction} simulation {filename}..')\n")
+        #             f.write(f"\tsubprocess.run(['lmp','-in','stepStrain{strainFraction}_in.lammps'], cwd = '{filename}/input')\n\n")
